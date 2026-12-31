@@ -48,7 +48,7 @@
       "needs_geocoding": false,
       "spatial_config": null,
       "date_field": "death_date",
-      "state_fips_code": "05"
+      "state_fips_code": "06"
     },
     {
       "name": "Connecticut",
@@ -84,7 +84,7 @@
       "needs_geocoding": false,
       "spatial_config": null,
       "date_field": "death_date",
-      "state_fips_code": "05"
+      "state_fips_code": "06"
     },
     {
       "name": "Sacramento County",
@@ -98,7 +98,7 @@
       "needs_geocoding": false,
       "spatial_config": null,
       "date_field": "DeathDate",
-      "state_fips_code": "05"
+      "state_fips_code": "06"
     },
     {
       "name": "Pima County",
