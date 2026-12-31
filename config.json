@@ -65,7 +65,9 @@
         "Combined Cause",
         "DescriptionofInjury",
         "Injury",
-        "Other Significant"
+        "Other Significant",
+        "Death Certificate",
+        "FinalCauseofDeath"
       ],
       "needs_geocoding": false,
       "spatial_config": null,
