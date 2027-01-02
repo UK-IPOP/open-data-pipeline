@@ -24,10 +24,10 @@ jobs:
     steps:
       # checkout
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10
 
       # setup python
       - name: Set up Python
@@ -50,13 +50,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload Drug Prep Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: drug-files
           path: data/*_drug_prep.csv
 
       - name: Upload Records Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: records-files
           path: data/*_records.jsonl
@@ -75,10 +75,10 @@ jobs:
     steps:
       # checkout
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10
 
       # setup python
       - name: Set up Python
@@ -90,20 +90,18 @@ jobs:
 
       # download drug_prep records (should be in data folder)
       - name: Download Drug Prep Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: drug-files
           path: data
       # install rust CLI program
-      - uses: actions-rs/toolchain@v1
-        with:
-          toolchain: stable
+      - uses: dtolnay/rust-toolchain@stable
       - name: Run drug extraction
         # again we don't need to `--use-remote` because we checked it out
         run: uv run opendata-pipeline extract-drugs
 
       # Upload drug data file artifact
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: drug-output
           path: data/drug_*
@@ -122,10 +120,10 @@ jobs:
     steps:
       # checkout
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10
 
       # setup python
       - name: Set up Python
@@ -137,7 +135,7 @@ jobs:
 
       # download records (should be in data folder)
       - name: Download Records Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: records-files
           path: data
@@ -151,7 +149,7 @@ jobs:
           ARCGIS_API_KEY: ${{ secrets.ARCGIS_TOKEN }}
 
       # Upload geocoding file artifact
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: geocoding-output
           path: data/geocoded_data.jsonl
@@ -170,10 +168,10 @@ jobs:
     steps:
       # checkout
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10
 
       # setup python
       - name: Set up Python
@@ -185,21 +183,21 @@ jobs:
 
       # download records (should be in data folder)
       - name: Download Records Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: records-files
           path: data
 
       # download records (should be in data folder)
       - name: Download Drug Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: drug-output
           path: data
 
       # download records (should be in data folder)
       - name: Download Geocoding Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: geocoding-output
           path: data
@@ -211,7 +209,7 @@ jobs:
         run: uv run opendata-pipeline spatial-join
 
       - name: Upload All Data
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: all-data
           path: data
@@ -229,24 +227,24 @@ jobs:
     steps:
       # checkout
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # download records (should be in data folder)
       - name: Download Records Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: all-data
           path: data
 
       # download drug files (should be in data folder)
       - name: Download Records Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: drug-output
           path: data
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@v10
 
       # setup python
       - name: Set up Python
@@ -259,7 +257,7 @@ jobs:
         run: ./scripts/prepare_data_release.sh
 
       - name: Upload assets artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-assets
           path: assets
@@ -274,10 +272,10 @@ jobs:
 
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download Records Artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           # should now be in assets folder
           name: release-assets
@@ -285,18 +283,18 @@ jobs:
 
       - name: Get current date
         id: date
-        run: echo "::set-output name=date::$(date +'%Y-%m-%d')"
+        run: echo "date=$(date +'%Y-%m-%d')" >> "$GITHUB_OUTPUT"
 
       # use a community action
       - name: Create Release
-        uses: "marvinpinto/action-automatic-releases@latest"
+        uses: softprops/action-gh-release@v3
         with:
           # auto set by github
-          repo_token: "${{ secrets.GITHUB_TOKEN }}"
-          automatic_release_tag: "${{ steps.date.outputs.date }}"
+          token: "${{ secrets.GITHUB_TOKEN }}"
+          tag_name: "${{ steps.date.outputs.date }}"
           prerelease: false
           # uses today's date
-          title: ${{ steps.date.outputs.date }}
+          name: ${{ steps.date.outputs.date }}
           files: |
             README.md
             LICENSE
